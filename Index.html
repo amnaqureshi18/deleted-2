@@ -1,0 +1,472 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Kanwal — 2027</title>
+  <!-- Google Fonts: Cormorant Garamond & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-top: #24081d;
+      --bg-bottom: #070409;
+      --rose: #ff3b8d;
+      --rose-soft: #ff9ec7;
+      --gold: #ffbe6b;
+      --text: #fff5fa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 20%, var(--bg-top) 0%, var(--bg-bottom) 68%);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Full-screen background canvas for lanterns & fireworks */
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .glow-title {
+      color: var(--rose-soft);
+      text-shadow: 0 0 18px rgba(255, 59, 141, 0.85), 0 0 36px rgba(255, 59, 141, 0.35);
+    }
+
+    .envelope-card {
+      background: linear-gradient(160deg, rgba(255, 59, 141, 0.22), rgba(120, 12, 65, 0.16));
+      border: 1.5px solid rgba(255, 110, 175, 0.65);
+      box-shadow: 0 0 45px rgba(255, 59, 141, 0.32), inset 0 0 28px rgba(255, 158, 199, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .letter-card {
+      background: rgba(18, 6, 18, 0.82);
+      border: 1px solid rgba(255, 158, 199, 0.45);
+      box-shadow: 0 0 45px rgba(255, 59, 141, 0.28), inset 0 0 24px rgba(255, 190, 107, 0.06);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .photo-frame {
+      border: 2px solid rgba(255, 120, 180, 0.72);
+      box-shadow: 0 0 30px rgba(255, 59, 141, 0.5), inset 0 0 24px rgba(255, 190, 107, 0.18);
+      background: radial-gradient(circle at 50% 30%, #3d0f2f 0%, #140512 100%);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #ff3b8d, #ff7a59);
+      box-shadow: 0 8px 24px rgba(255, 59, 141, 0.42);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(255, 59, 141, 0.6);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 59, 141, 0.06);
+      border: 1px solid rgba(255, 158, 199, 0.48);
+      color: var(--rose-soft);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 59, 141, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+    }
+
+    /* Typing cursor animation */
+    .cursor-blink::after {
+      content: '|';
+      color: var(--gold);
+      margin-left: 2px;
+      animation: blink 0.9s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-soft {
+      animation: floatSoft 4.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-5 sm:p-8">
+  <!-- Full-screen Fireworks & Lanterns Canvas -->
+  <canvas id="fx"></canvas>
+
+  <!-- Main Stage -->
+  <main class="relative z-10 w-full max-w-md flex flex-col items-center gap-5 text-center">
+
+    <!-- 4-Box Live Countdown Timer -->
+    <div id="countdown" class="font-mono-code grid grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-sm">
+      <div class="rounded-xl px-2 py-2.5 bg-[#ff3b8d]/10 border border-[#ff9ec7]/25 backdrop-blur-sm">
+        <span id="d" class="block text-xl sm:text-2xl font-medium text-white">00</span>
+        <span class="text-[10px] tracking-widest text-[#ff9ec7]">DAYS</span>
+      </div>
+      <div class="rounded-xl px-2 py-2.5 bg-[#ff3b8d]/10 border border-[#ff9ec7]/25 backdrop-blur-sm">
+        <span id="h" class="block text-xl sm:text-2xl font-medium text-white">00</span>
+        <span class="text-[10px] tracking-widest text-[#ff9ec7]">HOURS</span>
+      </div>
+      <div class="rounded-xl px-2 py-2.5 bg-[#ff3b8d]/10 border border-[#ff9ec7]/25 backdrop-blur-sm">
+        <span id="m" class="block text-xl sm:text-2xl font-medium text-white">00</span>
+        <span class="text-[10px] tracking-widest text-[#ff9ec7]">MINS</span>
+      </div>
+      <div class="rounded-xl px-2 py-2.5 bg-[#ff3b8d]/10 border border-[#ff9ec7]/25 backdrop-blur-sm">
+        <span id="s" class="block text-xl sm:text-2xl font-medium text-white">00</span>
+        <span class="text-[10px] tracking-widest text-[#ff9ec7]">SECS</span>
+      </div>
+    </div>
+
+    <!-- Glowing Glassmorphic Envelope Card -->
+    <section
+      id="envelope"
+      class="envelope-card float-soft w-full rounded-2xl px-6 py-9 sm:py-11 flex flex-col items-center justify-center relative overflow-hidden"
+    >
+      <!-- Subtle diagonal envelope flap lines -->
+      <svg class="absolute inset-0 w-full h-full opacity-25 pointer-events-none" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 L200,120 L400,0" fill="none" stroke="#ff9ec7" stroke-width="1.5" />
+        <path d="M0,220 L165,100 M400,220 L235,100" fill="none" stroke="#ff9ec7" stroke-width="1" />
+      </svg>
+
+      <!-- Glowing wax seal icon -->
+      <div class="relative z-10 w-12 h-12 rounded-full mb-3 flex items-center justify-center border border-[#ffbe6b]/60 bg-gradient-to-br from-[#ff3b8d] to-[#9b124d] shadow-[0_0_24px_rgba(255,59,141,0.75)]">
+        <span class="italic text-xl font-semibold text-[#ffe8f3]">K</span>
+      </div>
+
+      <h1 class="relative z-10 italic text-4xl sm:text-5xl font-semibold glow-title leading-tight">
+        for Kanwal
+      </h1>
+      <p class="relative z-10 italic text-lg sm:text-xl text-[#fff5fa]/90 mt-1.5 tracking-wide">
+        opens by itself when 2027 begins
+      </p>
+    </section>
+
+    <!-- Hidden Letter Card (Revealed on Countdown Zero or Button Click) -->
+    <section id="letter" class="letter-card hidden w-full rounded-2xl p-6 sm:p-7">
+      <!-- Glowing Rounded Photo Frame with Floral SVG & Monogram "K" -->
+      <div class="photo-frame relative w-44 h-52 mx-auto mb-5 rounded-2xl overflow-hidden flex items-center justify-center">
+        <!-- Tasteful glowing floral SVG backdrop -->
+        <svg class="w-full h-full p-3" viewBox="0 0 180 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Glowing floral monogram for Kanwal">
+          <defs>
+            <radialGradient id="petalGlow" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#ff9ec7" stop-opacity="0.9" />
+              <stop offset="55%" stop-color="#ff3b8d" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#24081d" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="goldStroke" x1="0" y1="0" x2="180" y2="210" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffbe6b" />
+              <stop offset="100%" stop-color="#ff9ec7" />
+            </linearGradient>
+          </defs>
+          <!-- Soft ambient glow -->
+          <circle cx="90" cy="105" r="76" fill="url(#petalGlow)" />
+          <!-- Inner decorative arch frame -->
+          <rect x="12" y="12" width="156" height="186" rx="18" stroke="url(#goldStroke)" stroke-opacity="0.55" stroke-width="1.2" />
+          <!-- Minimalist lotus/rose petals -->
+          <path d="M90 36C106 58 106 86 90 105C74 86 74 58 90 36Z" stroke="#ff9ec7" stroke-opacity="0.45" stroke-width="1.2" fill="#ff3b8d" fill-opacity="0.12" />
+          <path d="M90 174C106 152 106 124 90 105C74 124 74 152 90 174Z" stroke="#ff9ec7" stroke-opacity="0.45" stroke-width="1.2" fill="#ff3b8d" fill-opacity="0.12" />
+          <path d="M36 105C58 89 78 93 90 105C78 117 58 121 36 105Z" stroke="#ffbe6b" stroke-opacity="0.45" stroke-width="1.2" fill="#ffbe6b" fill-opacity="0.08" />
+          <path d="M144 105C122 89 102 93 90 105C102 117 122 121 144 105Z" stroke="#ffbe6b" stroke-opacity="0.45" stroke-width="1.2" fill="#ffbe6b" fill-opacity="0.08" />
+          <!-- Center glowing monogram K -->
+          <text
+            x="90"
+            y="124"
+            text-anchor="middle"
+            fill="#fff5fa"
+            font-family="'Cormorant Garamond', Georgia, serif"
+            font-style="italic"
+            font-size="68"
+            font-weight="600"
+            style="filter: drop-shadow(0 0 12px rgba(255, 59, 141, 0.9));"
+          >K</text>
+          <text
+            x="90"
+            y="182"
+            text-anchor="middle"
+            fill="#ffbe6b"
+            font-family="'JetBrains Mono', monospace"
+            font-size="9"
+            letter-spacing="3"
+            opacity="0.85"
+          >2027</text>
+        </svg>
+      </div>
+
+      <!-- Typewriter Letter Text -->
+      <p id="typedText" class="italic text-lg sm:text-xl leading-relaxed text-[#ffe8f3] whitespace-pre-line min-h-[180px] text-center px-1"></p>
+    </section>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+      <button
+        id="openBtn"
+        type="button"
+        class="btn-primary font-mono-code rounded-full px-5 py-2.5 text-xs sm:text-[0.8rem] text-white cursor-pointer"
+      >
+        Open Letter Now
+      </button>
+      <button
+        id="lanternBtn"
+        type="button"
+        class="btn-secondary font-mono-code rounded-full px-5 py-2.5 text-xs sm:text-[0.8rem] cursor-pointer"
+      >
+        Release Lanterns
+      </button>
+    </div>
+
+    <!-- Bottom Dark Monospace Code Snippet Box -->
+    <div class="font-mono-code w-full text-left bg-[#140d14]/90 border border-[#ff9ec7]/25 rounded-xl px-4 py-3 text-[0.75rem] sm:text-xs leading-relaxed text-[#f8b4d2] shadow-lg backdrop-blur-sm">
+      <div class="text-[#ff9ec7]/60">// for-kanwal.ts</div>
+      <div id="codeLine" class="mt-0.5 text-[#ffe3ef]">seal(khat, { to: "Kanwal", year: 2027 });</div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Configuration & Message
+     */
+    const TARGET_DATE = new Date("2027-01-01T00:00:00").getTime();
+    const MESSAGE =
+      "Dear Miss K.. 2026 acha tha bcz is m hmra bond bna, but haha bht sari achi memories k sth hum 2027 m enter krny lgy h. Yh ni kho gi k hmri lraiya ni hon gi, but hn yh kho gi k un lraiyo ki wja sa b m kbi apko chor k to khr nhi bhgo gi, or jitni phly lraiya hoi us ki jga b Kuch or mzed achi memories bnay gy. Hope so is sal hum mil b ln or yh Saal apky lia bhttt acha sabit ho—Jo Jo AP n wish list m Dala h n wo apko mil jy.. Ameen sm Ameen ❤\nHappy new year Kanwal❣️";
+
+    const dEl = document.getElementById("d");
+    const hEl = document.getElementById("h");
+    const mEl = document.getElementById("m");
+    const sEl = document.getElementById("s");
+    const envelope = document.getElementById("envelope");
+    const letter = document.getElementById("letter");
+    const typedText = document.getElementById("typedText");
+    const codeLine = document.getElementById("codeLine");
+
+    let opened = false;
+
+    /**
+     * Updates the 4-box countdown timer every 500ms.
+     * Automatically opens the letter once 2027 begins.
+     */
+    function updateCountdown() {
+      const diff = TARGET_DATE - Date.now();
+      if (diff <= 0) {
+        dEl.textContent = "00";
+        hEl.textContent = "00";
+        mEl.textContent = "00";
+        sEl.textContent = "00";
+        if (!opened) openLetter();
+        return;
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      dEl.textContent = String(d).padStart(2, "0");
+      hEl.textContent = String(h).padStart(2, "0");
+      mEl.textContent = String(m).padStart(2, "0");
+      sEl.textContent = String(s).padStart(2, "0");
+    }
+
+    /**
+     * Hides the envelope, reveals the letter with typewriter effect,
+     * updates the code snippet box, and triggers fireworks + lanterns.
+     */
+    function openLetter() {
+      if (opened) return;
+      opened = true;
+
+      envelope.classList.add("hidden");
+      letter.classList.remove("hidden");
+      codeLine.textContent = 'khat.open({ fireworks: true, lantern: "2027" });';
+
+      spawnFireworks(7);
+      spawnLanterns(14);
+
+      typedText.textContent = "";
+      typedText.classList.add("cursor-blink");
+
+      let idx = 0;
+      const timer = setInterval(() => {
+        typedText.textContent += MESSAGE[idx];
+        idx++;
+        if (idx >= MESSAGE.length) {
+          clearInterval(timer);
+          typedText.classList.remove("cursor-blink");
+        }
+      }, 32);
+    }
+
+    // Button listeners
+    document.getElementById("openBtn").addEventListener("click", openLetter);
+    document.getElementById("lanternBtn").addEventListener("click", () => {
+      spawnLanterns(10);
+      spawnFireworks(3);
+    });
+
+    /**
+     * Canvas Animation Engine: Rising Glowing Lanterns & Fireworks
+     */
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let sparks = [];
+    let lanterns = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    function spawnFireworks(bursts = 2) {
+      for (let b = 0; b < bursts; b++) {
+        const cx = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+        const cy = Math.random() * canvas.height * 0.5 + 40;
+        // Rose (335) or Warm Gold (36) hue
+        const hue = Math.random() > 0.45 ? 335 : 36;
+        const count = 38;
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count;
+          const speed = Math.random() * 3.6 + 1.1;
+          sparks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            radius: Math.random() * 1.4 + 1.4,
+            color: `hsla(${hue}, 95%, 68%, `
+          });
+        }
+      }
+    }
+
+    function spawnLanterns(count = 6) {
+      for (let i = 0; i < count; i++) {
+        lanterns.push({
+          x: Math.random() * canvas.width,
+          y: canvas.height + Math.random() * 160,
+          w: Math.random() * 18 + 22,
+          h: Math.random() * 24 + 32,
+          vy: Math.random() * 0.85 + 0.55,
+          sway: Math.random() * Math.PI * 2,
+          swaySpeed: Math.random() * 0.015 + 0.012
+        });
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw swaying glowing lanterns
+      lanterns.forEach((l) => {
+        l.y -= l.vy;
+        l.sway += l.swaySpeed;
+        const lx = l.x + Math.sin(l.sway) * 16;
+
+        const grad = ctx.createRadialGradient(lx, l.y, 2, lx, l.y, l.h);
+        grad.addColorStop(0, "rgba(255, 232, 160, 0.96)");
+        grad.addColorStop(0.55, "rgba(255, 118, 72, 0.72)");
+        grad.addColorStop(1, "rgba(255, 59, 141, 0)");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(lx - l.w / 2, l.y - l.h / 2, l.w, l.h, 8);
+        } else {
+          ctx.rect(lx - l.w / 2, l.y - l.h / 2, l.w, l.h);
+        }
+        ctx.fill();
+      });
+
+      lanterns = lanterns.filter((l) => l.y + l.h > -50);
+
+      // Draw fireworks sparks with gravity
+      sparks.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04; // gravity
+        p.alpha -= 0.015;
+
+        ctx.fillStyle = p.color + Math.max(p.alpha, 0) + ")";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      sparks = sparks.filter((p) => p.alpha > 0);
+
+      // Periodic ambient fireworks
+      if (Math.random() < 0.022) {
+        spawnFireworks(1);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Initialize on load
+    window.onload = function () {
+      resizeCanvas();
+      updateCountdown();
+      setInterval(updateCountdown, 500);
+      spawnLanterns(6);
+      animate();
+    };
+  </script>
+</body>
+</html>
+```
